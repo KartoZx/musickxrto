@@ -1,0 +1,5 @@
+@media (min-width: 650px) {
+  .app-shell { padding-top:28px; }
+  .welcome { padding:28px; }
+  .welcome h1 { font-size:34px; }
+}
