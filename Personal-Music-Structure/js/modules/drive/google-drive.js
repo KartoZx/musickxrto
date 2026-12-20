@@ -1,3 +1,4 @@
+
 import { GOOGLE_CLIENT_ID, GOOGLE_DRIVE_SCOPE } from "../../config.js";
 
 let tokenClient = null;
@@ -38,14 +39,14 @@ export async function getDriveSongs() {
   );
 
   const url =
-    https://www.googleapis.com/drive/v3/files +
-    ?q=${query} +
-    &fields=files(id,name,mimeType,thumbnailLink) +
-    &pageSize=100;
+    `https://www.googleapis.com/drive/v3/files` +
+    `?q=${query}` +
+    `&fields=files(id,name,mimeType,thumbnailLink)` +
+    `&pageSize=100`;
 
   const response = await fetch(url, {
     headers: {
-      Authorization: Bearer ${accessToken}
+      Authorization: `Bearer ${accessToken}`
     }
   });
 
@@ -63,10 +64,10 @@ export async function playDriveSong(fileId) {
   }
 
   const response = await fetch(
-    https://www.googleapis.com/drive/v3/files/${fileId}?alt=media,
+    `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
     {
       headers: {
-        Authorization: Bearer ${accessToken}
+        Authorization: `Bearer ${accessToken}`
       }
     }
   );
