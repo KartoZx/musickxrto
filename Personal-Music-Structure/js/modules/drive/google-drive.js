@@ -87,3 +87,39 @@ export function disconnectGoogleDrive() {
 
   accessToken = null;
 }
+export function initGoogleDrive() {
+  const connectButton = document.getElementById("connect-drive");
+  const status = document.getElementById("connection-status");
+
+  if (!connectButton) return;
+
+  connectButton.addEventListener("click", async () => {
+    try {
+      connectButton.disabled = true;
+      connectButton.textContent = "กำลังเชื่อมต่อ...";
+
+      await initializeGoogleDrive();
+
+      const songs = await getDriveSongs();
+      renderSongs(songs);
+
+      if (status) {
+        status.textContent = "เชื่อมต่อ Google Drive แล้ว";
+      }
+
+      connectButton.textContent = "เชื่อมต่อแล้ว";
+
+    } catch (error) {
+      console.error(error);
+
+      if (status) {
+        status.textContent = error.message;
+      }
+
+      connectButton.textContent = "เชื่อมต่อ Drive";
+
+    } finally {
+      connectButton.disabled = false;
+    }
+  });
+}
