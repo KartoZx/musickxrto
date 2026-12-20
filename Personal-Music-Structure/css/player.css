@@ -13,3 +13,28 @@
 .player-controls button { border:0; background:transparent; font-size:19px; }
 .player-controls .play-button { width:40px; height:40px; border-radius:50%; background:var(--accent); color:#171a12; }
 #audio-element { display:none; }
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 500px;
+  margin: 10px auto;
+  font-size: 12px;
+  color: #999;
+}
+
+#seek-bar {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  cursor: pointer;
+  accent-color: #ffffff;
+}
+
+#current-time,
+#duration {
+  min-width: 35px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
