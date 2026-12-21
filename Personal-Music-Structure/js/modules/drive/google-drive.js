@@ -123,3 +123,47 @@ export function initGoogleDrive() {
     }
   });
 }
+
+function renderSongs(songs) {
+  const trackList = document.getElementById("track-list");
+
+  if (!trackList) return;
+
+  trackList.innerHTML = "";
+
+  songs.forEach((song) => {
+    const item = document.createElement("div");
+    item.className = "track-item";
+
+    const icon = document.createElement("div");
+    icon.className = "track-icon";
+    icon.textContent = "♫";
+
+    const name = document.createElement("div");
+    name.className = "track-name";
+    name.textContent = song.name.replace(/\.[^/.]+$/, "");
+
+    const play = document.createElement("button");
+    play.className = "track-play";
+    play.type = "button";
+    play.textContent = "▶";
+
+    play.addEventListener("click", (event) => {
+      event.stopPropagation();
+      playSong(song);
+    });
+
+    item.addEventListener("click", () => {
+      playSong(song);
+    });
+
+    item.append(icon, name, play);
+    trackList.appendChild(item);
+  });
+
+  const count = document.getElementById("track-count");
+
+  if (count) {
+    count.textContent = `${songs.length} เพลง`;
+  }
+}
