@@ -61,7 +61,7 @@ export async function getDriveSongs() {
   return data.files || [];
 }
 
-// 3. โหลดไฟล์เพลง
+// 3. ดาวน์โหลดไฟล์เพลงจาก Drive
 export async function playDriveSong(fileId) {
   if (!accessToken) {
     throw new Error("กรุณาเชื่อมต่อ Google Drive ก่อน");
@@ -88,7 +88,10 @@ export async function playDriveSong(fileId) {
 async function playSong(song) {
   const audio = document.getElementById("audio-element");
 
-  if (!audio) return;
+  if (!audio) {
+    console.error("ไม่พบ audio-element ใน index.html");
+    return;
+  }
 
   try {
     const url = await playDriveSong(song.id);
@@ -106,8 +109,7 @@ async function playSong(song) {
     const nowArtist = document.getElementById("now-artist");
 
     if (nowPlaying) {
-      nowPlaying.textContent =
-        song.name.replace(/\.[^/.]+$/, "");
+      nowPlaying.textContent = song.name.replace(/\.[^/.]+$/, "");
     }
 
     if (nowArtist) {
@@ -116,7 +118,7 @@ async function playSong(song) {
 
   } catch (error) {
     console.error("Play song error:", error);
-    alert("ไม่สามารถเล่นเพลงได้");
+    alert("ไม่สามารถเล่นเพลงได้: " + error.message);
   }
 }
 
@@ -145,13 +147,11 @@ function renderSongs(songs) {
     play.type = "button";
     play.textContent = "▶";
 
-    // คลิกปุ่มสามเหลี่ยม
     play.addEventListener("click", (event) => {
       event.stopPropagation();
       playSong(song);
     });
 
-    // คลิกบริเวณแถวเพลง
     item.addEventListener("click", () => {
       playSong(song);
     });
@@ -167,7 +167,7 @@ function renderSongs(songs) {
   }
 }
 
-// 6. เริ่มต้นระบบ
+// 6. เริ่มต้นระบบ Google Drive
 export function initGoogleDrive() {
   const connectButton = document.getElementById("connect-drive");
   const status = document.getElementById("connection-status");
@@ -182,7 +182,6 @@ export function initGoogleDrive() {
       await initializeGoogleDrive();
 
       const songs = await getDriveSongs();
-
       renderSongs(songs);
 
       if (status) {
