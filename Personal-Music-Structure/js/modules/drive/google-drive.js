@@ -3,7 +3,9 @@ import { GOOGLE_CLIENT_ID, GOOGLE_DRIVE_SCOPE } from "../../config.js";
 
 let tokenClient = null;
 let accessToken = null;
+let currentAudioUrl = null;
 
+// 1. เชื่อมต่อ Google Drive
 export function initializeGoogleDrive() {
   return new Promise((resolve, reject) => {
     if (!window.google?.accounts?.oauth2) {
@@ -29,6 +31,7 @@ export function initializeGoogleDrive() {
   });
 }
 
+// 2. โหลดรายชื่อเพลง
 export async function getDriveSongs() {
   if (!accessToken) {
     throw new Error("กรุณาเชื่อมต่อ Google Drive ก่อน");
@@ -58,6 +61,7 @@ export async function getDriveSongs() {
   return data.files || [];
 }
 
+// 3. โหลดไฟล์เพลง
 export async function playDriveSong(fileId) {
   if (!accessToken) {
     throw new Error("กรุณาเชื่อมต่อ Google Drive ก่อน");
@@ -80,50 +84,43 @@ export async function playDriveSong(fileId) {
   return URL.createObjectURL(blob);
 }
 
-export function disconnectGoogleDrive() {
-  if (accessToken) {
-    google.accounts.oauth2.revoke(accessToken);
-  }
+// 4. เล่นเพลง
+async function playSong(song) {
+  const audio = document.getElementById("audio-element");
 
-  accessToken = null;
-}
-export function initGoogleDrive() {
-  const connectButton = document.getElementById("connect-drive");
-  const status = document.getElementById("connection-status");
+  if (!audio) return;
 
-  if (!connectButton) return;
+  try {
+    const url = await playDriveSong(song.id);
 
-  connectButton.addEventListener("click", async () => {
-    try {
-      connectButton.disabled = true;
-      connectButton.textContent = "กำลังเชื่อมต่อ...";
-
-      await initializeGoogleDrive();
-
-      const songs = await getDriveSongs();
-      renderSongs(songs);
-
-      if (status) {
-        status.textContent = "เชื่อมต่อ Google Drive แล้ว";
-      }
-
-      connectButton.textContent = "เชื่อมต่อแล้ว";
-
-    } catch (error) {
-      console.error(error);
-
-      if (status) {
-        status.textContent = error.message;
-      }
-
-      connectButton.textContent = "เชื่อมต่อ Drive";
-
-    } finally {
-      connectButton.disabled = false;
+    if (currentAudioUrl) {
+      URL.revokeObjectURL(currentAudioUrl);
     }
-  });
+
+    currentAudioUrl = url;
+    audio.src = url;
+
+    await audio.play();
+
+    const nowPlaying = document.getElementById("now-playing");
+    const nowArtist = document.getElementById("now-artist");
+
+    if (nowPlaying) {
+      nowPlaying.textContent =
+        song.name.replace(/\.[^/.]+$/, "");
+    }
+
+    if (nowArtist) {
+      nowArtist.textContent = "Google Drive";
+    }
+
+  } catch (error) {
+    console.error("Play song error:", error);
+    alert("ไม่สามารถเล่นเพลงได้");
+  }
 }
 
+// 5. แสดงรายการเพลง
 function renderSongs(songs) {
   const trackList = document.getElementById("track-list");
 
@@ -148,11 +145,13 @@ function renderSongs(songs) {
     play.type = "button";
     play.textContent = "▶";
 
+    // คลิกปุ่มสามเหลี่ยม
     play.addEventListener("click", (event) => {
       event.stopPropagation();
       playSong(song);
     });
 
+    // คลิกบริเวณแถวเพลง
     item.addEventListener("click", () => {
       playSong(song);
     });
@@ -166,4 +165,52 @@ function renderSongs(songs) {
   if (count) {
     count.textContent = `${songs.length} เพลง`;
   }
+}
+
+// 6. เริ่มต้นระบบ
+export function initGoogleDrive() {
+  const connectButton = document.getElementById("connect-drive");
+  const status = document.getElementById("connection-status");
+
+  if (!connectButton) return;
+
+  connectButton.addEventListener("click", async () => {
+    try {
+      connectButton.disabled = true;
+      connectButton.textContent = "กำลังเชื่อมต่อ...";
+
+      await initializeGoogleDrive();
+
+      const songs = await getDriveSongs();
+
+      renderSongs(songs);
+
+      if (status) {
+        status.textContent = "เชื่อมต่อ Google Drive แล้ว";
+      }
+
+      connectButton.textContent = "เชื่อมต่อแล้ว";
+
+    } catch (error) {
+      console.error("Google Drive error:", error);
+
+      if (status) {
+        status.textContent = error.message;
+      }
+
+      connectButton.textContent = "เชื่อมต่อ Drive";
+
+    } finally {
+      connectButton.disabled = false;
+    }
+  });
+}
+
+// 7. ยกเลิกการเชื่อมต่อ
+export function disconnectGoogleDrive() {
+  if (accessToken) {
+    google.accounts.oauth2.revoke(accessToken);
+  }
+
+  accessToken = null;
 }
